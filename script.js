@@ -3,6 +3,7 @@ window.addEventListener('load', function() {
   const ctx = canvas.getContext('2d');
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  
   const collisionCanvas = document.getElementById('collisionCanvas');
   const collisionCtx = collisionCanvas.getContext('2d');
   collisionCanvas.width = window.innerWidth;
@@ -10,7 +11,7 @@ window.addEventListener('load', function() {
 
   let score = 0;
   let gameOver = false;
-  ctx.font = '50px Impact';
+  ctx.font = '40px system-ui, sans-serif';
 
   let timeToNextRaven = 0;
   let ravenInterval = 500;
@@ -52,7 +53,7 @@ window.addEventListener('load', function() {
         else this.frame++;
         this.timeSinceFlap = 0;
         if (this.hasTrail) {
-          for (let i = 0; i < 5; i++) {
+          for (let i = 0; i < 3; i++) {
             particles.push(new Particle(this.x, this.y, this.width, this.color));
           }
         }
@@ -80,11 +81,14 @@ window.addEventListener('load', function() {
       this.sound = new Audio();
       this.sound.src = 'https://frankslaboratory.co.uk/downloads/boom.wav';
       this.timeSinceLastFrame = 0;
-      this.frameInterval = 200;
+      this.frameInterval = 150;
       this.markedForDeletion = false;
     }
     update(deltatime) {
-      if (this.frame === 0) this.sound.play();
+      if (this.frame === 0) {
+        this.sound.currentTime = 0;
+        this.sound.play().catch(() => {}); // Catch play errors safely
+      }
       this.timeSinceLastFrame += deltatime;
       if (this.timeSinceLastFrame > this.frameInterval) {
         this.frame++;
@@ -101,17 +105,17 @@ window.addEventListener('load', function() {
   class Particle {
     constructor(x, y, size, color) {
       this.size = size;
-      this.x = x + this.size / 2 + Math.random() * 50 - 25;
-      this.y = y + this.size / 3 + Math.random() * 50 - 25;
-      this.radius = Math.random() * this.size / 10;
-      this.maxRadius = Math.random() * 20 + 35;
+      this.x = x + this.size / 2 + Math.random() * 40 - 20;
+      this.y = y + this.size / 3 + Math.random() * 40 - 20;
+      this.radius = Math.random() * this.size / 12;
+      this.maxRadius = Math.random() * 15 + 25;
       this.markedForDeletion = false;
       this.speedX = Math.random() * 1 + 0.5;
       this.color = color;
     }
     update() {
       this.x += this.speedX;
-      this.radius += 0.3;
+      this.radius += 0.25;
       if (this.radius > this.maxRadius - 1) this.markedForDeletion = true;
     }
     draw() {
@@ -126,50 +130,46 @@ window.addEventListener('load', function() {
   }
 
   function drawScore() {
-    ctx.fillStyle = 'black';
-    ctx.fillText('Score: ' + score, 50, 75);
-    ctx.fillStyle = 'white';
-    ctx.fillText('Score: ' + score, 55, 80);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillText('Score: ' + score, 32, 52);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('Score: ' + score, 30, 50);
   }
 
   function drawGameOver() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 17, 26, 0.85)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'black';
-    ctx.fillText('GAME OVER, Your score is ' + score, canvas.width / 2, canvas.height / 2);
-    ctx.fillStyle = 'white';
-    ctx.fillText('GAME OVER, Your score is ' + score, canvas.width / 2 + 5, canvas.height / 2 + 5);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = 'bold 50px system-ui, sans-serif';
+    ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 40);
+    
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '28px system-ui, sans-serif';
+    ctx.fillText('Final Score: ' + score, canvas.width / 2, canvas.height / 2 + 10);
+    ctx.restore();
 
-    // Show restart button
-    const restartButton = document.createElement('button');
-    restartButton.textContent = 'Restart Game';
-    restartButton.id = 'restartButton';
-    restartButton.style.position = 'absolute';
-    restartButton.style.top = '80%';
-    restartButton.style.left = '50%';
-    restartButton.style.transform = 'translate(-50%, -50%)';
-    restartButton.style.padding = '10px 20px';
-    restartButton.style.fontSize = '16px';
-    restartButton.style.cursor = 'pointer';
-    restartButton.style.backgroundColor = '#4CAF50';
-    restartButton.style.color = 'white';
-    restartButton.style.border = 'none';
-    restartButton.style.borderRadius = '5px';
-    restartButton.onclick = restartGame;
-
-    document.body.appendChild(restartButton);
+    // Prevent duplicate restart buttons
+    if (!document.getElementById('restartButton')) {
+      const restartButton = document.createElement('button');
+      restartButton.textContent = 'Play Again';
+      restartButton.id = 'restartButton';
+      restartButton.onclick = restartGame;
+      document.body.appendChild(restartButton);
+    }
   }
 
   window.addEventListener('click', function(e) {
-    const detectPixelColor = collisionCtx.getImageData(e.x, e.y, 1, 1);
-    console.log(detectPixelColor);
+    if (gameOver) return;
+    const detectPixelColor = collisionCtx.getImageData(e.clientX, e.clientY, 1, 1);
     const pc = detectPixelColor.data;
     ravens.forEach(object => {
       if (object.randomColors[0] === pc[0] && object.randomColors[1] === pc[1] && object.randomColors[2] === pc[2]) {
-        // collision detected
         object.markedForDeletion = true;
         score++;
         explosions.push(new Explosion(object.x, object.y, object.width));
-        console.log(explosions);
       }
     });
   });
@@ -177,8 +177,10 @@ window.addEventListener('load', function() {
   function animate(timestamp) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     collisionCtx.clearRect(0, 0, canvas.width, canvas.height);
+    
     let deltatime = timestamp - lastTime;
     lastTime = timestamp;
+    
     timeToNextRaven += deltatime;
     if (timeToNextRaven > ravenInterval) {
       ravens.push(new Raven());
@@ -186,31 +188,39 @@ window.addEventListener('load', function() {
       ravens.sort(function(a, b) {
         return a.width - b.width;
       });
-    };
+    }
+
     drawScore();
+    
     [...particles, ...ravens, ...explosions].forEach(object => object.update(deltatime));
     [...particles, ...ravens, ...explosions].forEach(object => object.draw());
+    
     ravens = ravens.filter(object => !object.markedForDeletion);
     explosions = explosions.filter(object => !object.markedForDeletion);
     particles = particles.filter(object => !object.markedForDeletion);
-    if (!gameOver) requestAnimationFrame(animate);
-    else drawGameOver();
+
+    if (!gameOver) {
+      requestAnimationFrame(animate);
+    } else {
+      drawGameOver();
+    }
   }
 
   function restartGame() {
-    // Reset game variables
     score = 0;
     gameOver = false;
     ravens = [];
     explosions = [];
     particles = [];
+    timeToNextRaven = 0;
 
-    // Remove restart button
     const restartButton = document.getElementById('restartButton');
-    restartButton.parentNode.removeChild(restartButton);
+    if (restartButton) {
+      restartButton.remove();
+    }
 
-    // Restart animation loop
-    animate(0);
+    lastTime = performance.now();
+    animate(lastTime);
   }
 
   animate(0);
