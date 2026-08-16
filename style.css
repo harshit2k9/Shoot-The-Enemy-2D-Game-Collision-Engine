@@ -1,8 +1,20 @@
+:root {
+    --bg-color: #0f111a;
+    --accent-glow: rgba(0, 243, 255, 0.15);
+    --text-color: #f1f5f9;
+    --footer-bg: rgba(15, 17, 26, 0.75);
+}
+
 body {
-    background: linear-gradient(125deg, red, green, blue);
+    background: var(--bg-color);
+    background-image: 
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 40%);
     width: 100vw;
     height: 100vh;
     overflow: hidden;
+    margin: 0;
+    padding: 0;
 }
 
 canvas {
@@ -15,25 +27,40 @@ canvas {
 
 #collisionCanvas {
     opacity: 0;
+    pointer-events: none; /* Prevents hidden canvas from blocking clicks */
 }
 
 footer, article {
-  font-family: 'Helvetica', sans-serif;
-  position: absolute;
-  width: 100%;
-  color: black;
-  font-size: 20px;
-  text-shadow: 1px 1px 1px #737373; 
-  background: rgba(255,255,255,0.4);
-  left: 0;
-  bottom: 20px;
-  width: 100%;
-  text-align: center;
-  height: 30px;
-  line-height: 30px;
-  padding-right: 20px;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: 90%;
+    color: var(--text-color);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    background: var(--footer-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    padding: 10px 24px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    z-index: 10;
 }
 
-footer a{
-  color: gold;
+footer a {
+    color: #38bdf8;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+footer a:hover {
+    color: #7dd3fc;
+    text-decoration: underline;
 }
