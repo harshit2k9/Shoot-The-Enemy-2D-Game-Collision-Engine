@@ -1,6 +1,5 @@
 :root {
     --bg-color: #0f111a;
-    --accent-glow: rgba(0, 243, 255, 0.15);
     --text-color: #f1f5f9;
     --footer-bg: rgba(15, 17, 26, 0.75);
 }
@@ -27,7 +26,7 @@ canvas {
 
 #collisionCanvas {
     opacity: 0;
-    pointer-events: none; /* Prevents hidden canvas from blocking clicks */
+    pointer-events: none;
 }
 
 footer, article {
@@ -39,7 +38,7 @@ footer, article {
     width: auto;
     max-width: 90%;
     color: var(--text-color);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 400;
     letter-spacing: 0.3px;
     background: var(--footer-bg);
@@ -47,7 +46,7 @@ footer, article {
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 9999px;
-    padding: 10px 24px;
+    padding: 8px 20px;
     text-align: center;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     z-index: 10;
@@ -63,4 +62,29 @@ footer a {
 footer a:hover {
     color: #7dd3fc;
     text-decoration: underline;
+}
+
+/* Modern styling for the generated restart button */
+#restartButton {
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 9999px;
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    z-index: 20;
+}
+
+#restartButton:hover {
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 15px 35px rgba(99, 102, 241, 0.6);
 }
