@@ -1,27 +1,47 @@
 # Shoot The Enemy — Neon Edition
 
-A browser-based canvas game in which the player clicks moving raven sprites, earns points for successful hits, and tries to keep the game running as long as possible.
+A browser-based arcade game built around the HTML canvas. Players click moving raven sprites to score points while avoiding missed targets.
+
+## Gameplay
+
+- Moving raven sprites are rendered on a canvas.
+- Clicking a target earns points.
+- Missing a target ends the current round.
+- A restart control begins another round.
 
 ## Run locally
 
-No build step is required.
+No build step or package installation is required.
 
-1. Clone this repository.
-2. Open `index.html` in a modern browser, or serve the folder with a local static server.
-3. Click the ravens to score. A missed raven ends the round; use **Play Again** to restart.
+```bash
+git clone https://github.com/harshit2k9/Shoot-The-Enemy-2D-Game-Collision-Engine.git
+cd Shoot-The-Enemy-2D-Game-Collision-Engine
+python -m http.server 8000
+```
 
-## Project structure
+Open `http://localhost:8000` in a modern browser.
 
-- `index.html` — canvas elements and script/style entry points.
-- `script.js` — animation loop, raven entities, pixel-colour hit detection, particles, explosions, scoring, and restart flow.
-- `style.css` — full-screen presentation and restart button styling.
+## Implementation overview
 
-## Runtime dependencies and limitations
+- `index.html` — canvas elements and application entry points.
+- `script.js` — animation loop, target entities, colour-based hit detection, particle effects, scoring and restart flow.
+- `style.css` — full-screen presentation and game controls.
 
-The game loads raven/explosion sprite sheets and an audio effect from the external Frank's Laboratory asset host. An internet connection is therefore required for those assets. If that host changes or becomes unavailable, the game needs locally hosted replacement assets.
+## Assets and runtime requirements
 
-The collision canvas uses a per-raven colour to identify hits. The game is a small client-side demo; it has no server, persistent leaderboard, automated test suite, or mobile/touch-specific control layer at present.
+The game currently loads sprite sheets and an audio effect from an external asset host. An internet connection is therefore required for those resources. If the host changes or becomes unavailable, the assets will need to be replaced or hosted locally. Verify asset ownership and usage permissions before redistributing them.
 
-## Development notes
+## Known limitations
 
-Keep gameplay state inside the game script, avoid adding secrets to this static repository, and test both the first round and restart flow after changing animation or collision logic.
+- No server-side component or persistent leaderboard.
+- No automated test suite.
+- No dedicated mobile/touch control layer.
+- External asset availability affects the experience.
+
+## Manual verification
+
+Test target hit detection, missed-target behavior, score updates, animation stability and restart behavior after each gameplay change.
+
+## License
+
+No license is currently declared.
